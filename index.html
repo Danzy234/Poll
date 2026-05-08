@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Training Poll</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #111827;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .poll-wrapper {
+            width: 100%;
+            max-width: 400px;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .poll-container {
+            background: #1f2937;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        .poll-title {
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .poll-subtitle {
+            color: #9ca3af;
+            font-size: 12px;
+            margin-bottom: 24px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .option-button {
+            background: rgba(107, 114, 128, 0.3);
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .option-button:hover:not(:disabled) {
+            background: rgba(107, 114, 128, 0.5);
+        }
+
+        .option-button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .option-button:disabled {
+            cursor: default;
+            background: rgba(107, 114, 128, 0.4);
+        }
+
+        .radio-circle {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #6b7280;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .radio-circle.selected-video {
+            border-color: #3b82f6;
+            background-color: #3b82f6;
+        }
+
+        .radio-circle.selected-text {
+            border-color: #f97316;
+            background-color: #f97316;
+        }
+
+        .radio-circle.selected-voice {
+            border-color: #06b6d4;
+            background-color: #06b6d4;
+        }
+
+        .checkmark {
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 2px;
+            display: none;
+        }
+
+        .radio-circle.selected-video .checkmark,
+        .radio-circle.selected-text .checkmark,
+        .radio-circle.selected-voice .checkmark {
+            display: block;
+        }
+
+        .option-content {
+            flex: 1;
+        }
+
+        .option-label {
+            color: white;
+            font-weight: 500;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .progress-container {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: #374151;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+            animation: fill 0.6s ease-out;
+        }
+
+        .progress-fill.video { background-color: #3b82f6; }
+        .progress-fill.text { background-color: #f97316; }
+        .progress-fill.voice { background-color: #06b6d4; }
+
+        @keyframes fill {
+            from { width: 0; }
+        }
+
+        .vote-count {
+            color: #d1d5db;
+            font-size: 12px;
+            font-weight: 500;
+            min-width: 30px;
+            text-align: right;
+        }
+
+        .empty-bar {
+            width: 100%;
+            height: 6px;
+            background: #374151;
+            border-radius: 3px;
+            margin-top: 8px;
+        }
+
+        .view-votes-btn {
+            width: 100%;
+            padding: 10px;
+            margin-top: 16px;
+            background: none;
+            border: none;
+            color: #60a5fa;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .view-votes-btn:hover {
+            color: #93c5fd;
+        }
+
+        .total-votes {
+            text-align: center;
+            color: #9ca3af;
+            font-size: 12px;
+            margin-top: 16px;
+        }
+
+        .footer-text {
+            text-align: center;
+            color: #6b7280;
+            font-size: 12px;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(107, 114, 128, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="poll-wrapper">
+        <div class="poll-container">
+            <div class="poll-title">Which do you want for the training</div>
+            <div class="poll-subtitle">Select one or more</div>
+
+            <div class="options">
+                <!-- Short Videos Option -->
+                <button class="option-button" onclick="vote('video')" id="btn-video">
+                    <div class="radio-circle" id="radio-video">
+                        <div class="checkmark">✓</div>
+                    </div>
+                    <div class="option-content">
+                        <div class="option-label">Short videos</div>
+                        <div class="empty-bar" id="bar-video" style="display: none;"></div>
+                        <div class="progress-container" id="progress-video" style="display: none;">
+                            <div class="progress-bar">
+                                <div class="progress-fill video" id="fill-video" style="width: 0%"></div>
+                            </div>
+                            <div class="vote-count" id="count-video">0</div>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Text Option -->
+                <button class="option-button" onclick="vote('text')" id="btn-text">
+                    <div class="radio-circle" id="radio-text">
+                        <div class="checkmark">✓</div>
+                    </div>
+                    <div class="option-content">
+                        <div class="option-label">Text</div>
+                        <div class="empty-bar" id="bar-text" style="display: none;"></div>
+                        <div class="progress-container" id="progress-text" style="display: none;">
+                            <div class="progress-bar">
+                                <div class="progress-fill text" id="fill-text" style="width: 0%"></div>
+                            </div>
+                            <div class="vote-count" id="count-text">0</div>
+                        </div>
+                    </div>
+                </button>
+
+                <!-- Voice Message Option -->
+                <button class="option-button" onclick="vote('voice')" id="btn-voice">
+                    <div class="radio-circle" id="radio-voice">
+                        <div class="checkmark">✓</div>
+                    </div>
+                    <div class="option-content">
+                        <div class="option-label">Voice message</div>
+                        <div class="empty-bar" id="bar-voice" style="display: none;"></div>
+                        <div class="progress-container" id="progress-voice" style="display: none;">
+                            <div class="progress-bar">
+                                <div class="progress-fill voice" id="fill-voice" style="width: 0%"></div>
+                            </div>
+                            <div class="vote-count" id="count-voice">0</div>
+                        </div>
+                    </div>
+                </button>
+            </div>
+
+            <button class="view-votes-btn" id="view-votes-btn" style="display: none;">View votes</button>
+
+            <div class="total-votes" id="total-votes"></div>
+        </div>
+        <div class="footer-text">Share this link in WhatsApp to collect votes</div>
+    </div>
+
+    <script>
+        let votes = {
+            video: 0,
+            text: 0,
+            voice: 0
+        };
+
+        let hasVoted = false;
+        let votedOption = null;
+
+        // Load votes from localStorage
+        function loadVotes() {
+            const saved = localStorage.getItem('whatsappPollVotes');
+            const voted = localStorage.getItem('userVotedWhatsapp');
+            const option = localStorage.getItem('userVotedOptionWhatsapp');
+
+            if (saved) {
+                votes = JSON.parse(saved);
+            }
+            if (voted) {
+                hasVoted = true;
+                votedOption = option;
+            }
+
+            updateUI();
+        }
+
+        // Save votes to localStorage
+        function saveVotes() {
+            localStorage.setItem('whatsappPollVotes', JSON.stringify(votes));
+        }
+
+        // Handle vote
+        function vote(option) {
+            if (hasVoted) return;
+
+            votes[option]++;
+            hasVoted = true;
+            votedOption = option;
+
+            localStorage.setItem('userVotedWhatsapp', 'true');
+            localStorage.setItem('userVotedOptionWhatsapp', option);
+            saveVotes();
+
+            updateUI();
+            disableAllButtons();
+        }
+
+        // Calculate percentage
+        function getPercentage(option) {
+            const total = votes.video + votes.text + votes.voice;
+            if (total === 0) return 0;
+            return Math.round((votes[option] / total) * 100);
+        }
+
+        // Update UI
+        function updateUI() {
+            const total = votes.video + votes.text + votes.voice;
+
+            // Update all options
+            ['video', 'text', 'voice'].forEach(option => {
+                const percentage = getPercentage(option);
+                const color = option === 'video' ? 'selected-video' : (option === 'text' ? 'selected-text' : 'selected-voice');
+
+                // Update radio button
+                const radio = document.getElementById(`radio-${option}`);
+                if (votedOption === option) {
+                    radio.classList.add(color);
+                } else {
+                    radio.classList.remove(color);
+                }
+
+                // Update progress
+                if (total > 0) {
+                    document.getElementById(`bar-${option}`).style.display = 'none';
+                    const progress = document.getElementById(`progress-${option}`);
+                    progress.style.display = 'flex';
+                    document.getElementById(`fill-${option}`).style.width = percentage + '%';
+                    document.getElementById(`count-${option}`).textContent = votes[option];
+                } else {
+                    document.getElementById(`bar-${option}`).style.display = 'block';
+                    document.getElementById(`progress-${option}`).style.display = 'none';
+                }
+            });
+
+            // Update total votes
+            if (total > 0) {
+                document.getElementById('view-votes-btn').style.display = 'block';
+                document.getElementById('total-votes').textContent = `${total} vote${total !== 1 ? 's' : ''} total`;
+            } else {
+                document.getElementById('view-votes-btn').style.display = 'none';
+                document.getElementById('total-votes').textContent = '';
+            }
+        }
+
+        // Disable all buttons after voting
+        function disableAllButtons() {
+            document.getElementById('btn-video').disabled = true;
+            document.getElementById('btn-text').disabled = true;
+            document.getElementById('btn-voice').disabled = true;
+        }
+
+        // Initialize
+        loadVotes();
+        if (hasVoted) {
+            disableAllButtons();
+        }
+    </script>
+</body>
+</html>
